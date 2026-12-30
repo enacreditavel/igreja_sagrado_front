@@ -1,0 +1,19 @@
+node_modules/
+dist/
+*.local
+
+
+# Credenciais e dados locais
+.env
+.env.*
+!.env.example
+*.dpapi
+*.pem
+*.key
+*.pfx
+*.jks
+*.mv.db
+*.trace.db
+*.log
+.idea/
+.vscode/
