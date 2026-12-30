@@ -27,3 +27,7 @@ Abra [http://localhost:5173](http://localhost:5173). Para testar no celular na m
 ## Build
 
 Execute `npm.cmd run build` para gerar `dist`. Ao publicar, sirva os arquivos estáticos, configure `/sessao`, `/criar-conta`, `/usuarios`, `/perfis`, `/solicitacoes` e `/organizacoes` para servir `index.html` e encaminhe `/api` para o backend na mesma origem, via HTTPS.
+
+## Docker
+
+Consulte [Frontend em Docker](docs/docker.md) para build, teste local e integração com o Compose do Backend.
