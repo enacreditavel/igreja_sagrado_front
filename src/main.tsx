@@ -23,7 +23,9 @@ import type { CalendarFilter } from './calendar/types'
 import { linksPath, notificationsPath, PortalLink, PortalNavigation, profilePath } from './PortalNavigation'
 import { PortalProfile } from './PortalProfile'
 import { NotificationCenter } from './NotificationCenter'
-import { ProfileManagement, profileManagementPath, RequestLink, requestLinkPath } from './PersonalProfile'
+import { profileManagementPath, RequestLink, requestLinkPath } from './PersonalProfile'
+import { ChangeOwnPassword, ownPasswordPath, ProfileManagement } from './ManageProfile'
+import type { ContactReceipts } from './ManageProfile'
 import type { Membership } from './participation'
 import './styles.css'
 
@@ -44,6 +46,7 @@ function getPage(route: string) {
   if (!path || path === calendarPath) return 'calendar'
   if (path === linksPath) return 'links'
   if (path === profileManagementPath) return 'personal'
+  if (path === ownPasswordPath) return 'own-password'
   if (path === requestLinkPath) return 'request-link'
   if (path === notificationsPath) return 'notifications'
   return path === sessionPath ? 'session' : 'profile'
@@ -288,6 +291,7 @@ function App() {
   const requestedFilter = query.get('filtro')
   const filter: CalendarFilter = requestedFilter === 'vou-servir' || requestedFilter === 'convites-pendentes' ? requestedFilter : 'todos'
   const [check, setCheck] = useState<SessionCheck>({ status: 'checking' })
+  const [contactReceipts, setContactReceipts] = useState<ContactReceipts>({})
   const [notice, setNotice] = useState('')
   const [attempt, setAttempt] = useState(0)
   const focusLogin = useRef(false)
@@ -304,6 +308,7 @@ function App() {
     focusLogin.current = true
     saveSessionToken(null)
     setToken(null)
+    setContactReceipts({})
     setNotice(message)
   }, [])
 
@@ -473,7 +478,11 @@ function App() {
           ) : sectionTitle && token && check.status === 'verified' ? (
             renderSection(token, check.user)
           ) : token && check.status === 'verified' && page === 'personal' ? (
-            <ProfileManagement token={token} navigate={navigate} onSessionEnd={endSession} />
+            <ProfileManagement token={token} navigate={navigate} onSessionEnd={endSession}
+              receipts={contactReceipts} setReceipts={setContactReceipts} />
+          ) : token && check.status === 'verified' && page === 'own-password' ? (
+            <ChangeOwnPassword token={token} navigate={navigate} onSessionEnd={endSession}
+              onChanged={() => returnToLogin('Senha atualizada. Entre novamente com a nova senha.')} />
           ) : token && check.status === 'verified' && page === 'request-link' ? (
             <RequestLink token={token} navigate={navigate} user={check.user} onRequested={addMembership} onSessionEnd={endSession} />
           ) : token && check.status === 'verified' && page !== 'session' ? (
