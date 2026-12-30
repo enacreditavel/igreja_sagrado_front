@@ -288,7 +288,7 @@ export function CalendarPage({ token, user, filter, eventId, onFilter, onEvent, 
     <div className="calendar-heading">
       {(eventId || creating || editing) && <ActionButton className="portal-back" type="button" aria-label={editing ? 'Voltar para os detalhes' : 'Voltar para o calendário'}
         disabled={busy} onClick={() => editing ? setEditing(false) : closeDetail()}><BackIcon /></ActionButton>}
-      {!token && eventId && <ActionButton className="secondary" type="button" onClick={onBack}>Entrar pelo perfil</ActionButton>}
+      {!token && eventId && <ActionButton className="secondary calendar-sign-in" type="button" onClick={onBack}>Entrar pelo perfil</ActionButton>}
       <h1 id="page-title" ref={title} tabIndex={-1}>Calendário</h1>
     </div>
     {error && <p className="feedback" role="alert">{error}</p>}

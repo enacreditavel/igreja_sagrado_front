@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, HTMLInputTypeAttribute } from 'react'
 import type { RegistrationAccount, RegistrationAddress } from './registration'
 
-const states = [
+export const states = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
   'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
 ]
@@ -17,7 +17,7 @@ function digitsOnly(value: string) {
   return value.replace(/\D/g, '')
 }
 
-function maskField(value: string, name: 'phone' | 'postalCode', cursor = value.length, previous = '', inputType = '') {
+export function maskField(value: string, name: 'phone' | 'postalCode', cursor = value.length, previous = '', inputType = '') {
   let digits = digitsOnly(value)
   let position = digitsOnly(value.slice(0, cursor)).length
   if (name === 'phone' && /^55\d{11}$/.test(digits)) {
