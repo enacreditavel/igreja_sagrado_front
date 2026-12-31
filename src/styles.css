@@ -14,6 +14,7 @@
   --border: #e3d5c4;
   --field-border: #a58e80;
   --shadow: #2a1c4915;
+  --portal-control-height: 48px;
 }
 
 *, *::before, *::after {
@@ -37,7 +38,7 @@ button {
   outline-offset: 3px;
 }
 
-.content .material-field { min-height: 48px; min-width: 0; max-width: 100%; }
+.content .material-field { min-height: var(--portal-control-height); min-width: 0; max-width: 100%; }
 .content .material-field input.MuiOutlinedInput-input,
 .content .material-field select.MuiNativeSelect-select,
 .content .material-autocomplete input.MuiAutocomplete-input {
@@ -198,6 +199,8 @@ button {
   gap: 8px;
 }
 .portal-popover-heading h2 { margin: 0; }
+.portal-popover-actions { display: grid; gap: 8px; margin-top: 8px; }
+.portal-popover-actions .secondary { margin-top: 0; min-height: var(--portal-control-height); }
 .portal-popover .portal-inbox { margin-top: 8px; }
 .portal-inbox .notice-unread { background: var(--accent-tint); }
 .portal-inbox .notice-read > strong { font-weight: 500; color: var(--muted); }
@@ -235,7 +238,7 @@ button {
 .profile-feedback { margin-top: 12px; }
 .profile-editor, .profile-contact-form { margin-top: 16px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; gap: 12px; }
 .profile-editor h2, .profile-contact-form h2, .profile-contact-form p { margin: 0; }
-.profile-editor fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 12px; }
+.profile-editor fieldset:not(.MuiOutlinedInput-notchedOutline) { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 12px; }
 .profile-address-fields { display: grid; gap: 12px; }
 .profile-contact-form label { display: grid; gap: 6px; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -313,7 +316,8 @@ button {
   overflow-wrap: anywhere;
 }
 
-.layout:not(.management-layout) .content {
+.layout:not(.management-layout) .content,
+.calendar-layout .content {
   padding: clamp(21px, 5vw, 36px);
   border: 1px solid var(--border);
   border-radius: 15px;
@@ -558,7 +562,7 @@ input::placeholder {
   font-size: 16px;
 }
 
-.management-card fieldset {
+.management-card fieldset:not(.MuiOutlinedInput-notchedOutline) {
   display: grid;
   min-width: 0;
   gap: 16px;
@@ -750,7 +754,7 @@ input::placeholder {
   gap: 16px;
 }
 
-.registration fieldset {
+.registration fieldset:not(.MuiOutlinedInput-notchedOutline) {
   display: grid;
   min-width: 0;
   gap: 8px;
@@ -759,7 +763,7 @@ input::placeholder {
   border: 0;
 }
 
-.registration fieldset > legend {
+.registration fieldset:not(.MuiOutlinedInput-notchedOutline) > legend {
   margin-bottom: 10px;
   padding: 0;
   color: var(--heading);

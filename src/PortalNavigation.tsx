@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { calendarPath } from './calendar/types'
+import { homePath } from './liturgy/liturgy'
 import PersonRounded from '@mui/icons-material/PersonRounded'
 import CalendarMonthRounded from '@mui/icons-material/CalendarMonthRounded'
 import HomeRounded from '@mui/icons-material/HomeRounded'
@@ -11,6 +12,7 @@ export const profilePath = '/perfil'
 export const linksPath = '/perfil/vinculos'
 export const notificationsPath = '/notificacoes'
 export type Navigate = (path: string, replace?: boolean) => void
+export type PortalTab = 'profile' | 'calendar' | 'home'
 
 export function PortalLink({ to, navigate, className, current, label, children }: {
   to: string
@@ -37,7 +39,7 @@ export function PortalIcon({ name }: { name: keyof typeof icons }) {
 }
 
 export function PortalNavigation({ active, navigate, destinations }: {
-  active: 'profile' | 'calendar'; navigate: Navigate; destinations: Record<'profile' | 'calendar', string>
+  active: PortalTab; navigate: Navigate; destinations: Record<PortalTab, string>
 }) {
   return <nav className="portal-nav" aria-label="Navegação principal">
     <div className="portal-nav-items">
@@ -47,7 +49,9 @@ export function PortalNavigation({ active, navigate, destinations }: {
       <PortalLink to={active === 'calendar' ? calendarPath : destinations.calendar} navigate={navigate} current={active === 'calendar'}>
         <PortalIcon name="calendar" />Calendário
       </PortalLink>
-      <span className="portal-nav-center" aria-disabled="true"><PortalIcon name="home" />Início<span className="sr-only"> (em breve)</span></span>
+      <PortalLink className="portal-nav-center" to={active === 'home' ? homePath : destinations.home} navigate={navigate} current={active === 'home'}>
+        <PortalIcon name="home" />Início
+      </PortalLink>
       <span aria-disabled="true"><PortalIcon name="tithe" />Dízimo<span className="sr-only"> (em breve)</span></span>
       <span aria-disabled="true"><PortalIcon name="more" />Mais<span className="sr-only"> (em breve)</span></span>
     </div>

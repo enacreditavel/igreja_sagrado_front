@@ -293,7 +293,7 @@ export function CalendarPage({ token, user, filter, eventId, onFilter, onEvent, 
     </div>
     {error && <p className="feedback" role="alert">{error}</p>}
     {notice && <p className="feedback success" role="status">{notice}</p>}
-    {detailLoading && <p role="status">Carregando detalhes…</p>}
+    {detailLoading && <p className="calendar-message" role="status">Carregando detalhes…</p>}
     {detailError && <p className="feedback" role="alert">{detailError}</p>}
     {!token && eventId && <p className="feedback" role="status">Entre pelo Perfil para consultar esta ocorrência.</p>}
     <WarningList warnings={warnings} />
@@ -396,11 +396,11 @@ export function CalendarPage({ token, user, filter, eventId, onFilter, onEvent, 
         aria-labelledby={token && panel === 'agenda' ? `calendar-filter-${filter}` : undefined}>
       <div className="calendar-month">
         <ActionButton className="secondary" aria-label="Mês anterior" type="button" onClick={() => setMonth(monthAt(month, -1))}><ChevronLeftRounded /></ActionButton>
-        <h2 aria-live="polite">{monthFormat.format(new Date(month + 'T12:00:00-03:00'))}</h2>
+        <h2 aria-live="polite">{monthFormat.format(new Date(month + 'T12:00:00-03:00')).replace(/^./u, (letter) => letter.toLocaleUpperCase('pt-BR'))}</h2>
         <ActionButton className="secondary" aria-label="Próximo mês" type="button" onClick={() => setMonth(monthAt(month, 1))}><ChevronRightRounded /></ActionButton>
       </div>
-      {loading ? <p role="status">Carregando…</p> : error ? <ActionButton className="secondary" type="button" onClick={() => setRevision((value) => value + 1)}>Tentar novamente</ActionButton>
-        : agenda.length === 0 ? <p className="description">Nenhum {panel === 'pending' ? 'item pendente' : 'evento'} neste mês.</p>
+      {loading ? <p className="calendar-message" role="status">Carregando…</p> : error ? <ActionButton className="secondary calendar-retry" type="button" onClick={() => setRevision((value) => value + 1)}>Tentar novamente</ActionButton>
+        : agenda.length === 0 ? <p className="description calendar-message">Nenhum {panel === 'pending' ? 'item pendente' : 'evento'} neste mês.</p>
             : <ul className="calendar-records calendar-agenda">{agenda.sort((a, b) => a.startsAt.localeCompare(b.startsAt)).map((event) => <li key={event.id}>
               <time dateTime={event.startsAt} className="calendar-day">{dateFormat.format(new Date(event.startsAt))}</time>
               <EventSummary event={event} showStatus={'teams' in event && event.capabilities?.canViewStatus === true} />
@@ -424,7 +424,7 @@ export function CalendarPage({ token, user, filter, eventId, onFilter, onEvent, 
 }
 
 function Entries({ entries, empty }: { entries: Entry[]; empty: string }) {
-  return entries.length === 0 ? <p className="description">{empty}</p>
+  return entries.length === 0 ? <p className="description calendar-message">{empty}</p>
     : <ul className="calendar-records">{entries.map((item, i) => <li key={item.id ?? i}>
       <strong>{item.eventName ?? item.message ?? calendarEntryLabel(item.action ?? item.type ?? '')}</strong>
       {item.eventName && <p>{item.message ?? calendarEntryLabel(item.type ?? '')}</p>}

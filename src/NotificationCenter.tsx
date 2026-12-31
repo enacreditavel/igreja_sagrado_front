@@ -21,6 +21,12 @@ type PortalNotification = {
   readAt: string | null
 }
 
+function markRead(token: string, id: string, options: Pick<RequestInit, 'keepalive' | 'signal'> = {}) {
+  return request(`/api/v1/notifications/${encodeURIComponent(id)}/read`, {
+    ...options, method: 'PUT', headers: { Authorization: `Bearer ${token}` },
+  })
+}
+
 export function NotificationCenter({ token, navigate, onSessionEnd, initialOpen, route }: {
   token: string
   navigate: Navigate
@@ -32,10 +38,16 @@ export function NotificationCenter({ token, navigate, onSessionEnd, initialOpen,
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [open, setOpen] = useState(initialOpen)
+  const [loading, setLoading] = useState(false)
+  const [marking, setMarking] = useState(false)
+  const [markError, setMarkError] = useState('')
+  const [markNotice, setMarkNotice] = useState('')
+  const bulk = useRef<AbortController | null>(null)
   const anchor = useRef<HTMLDivElement>(null)
   const bell = useRef<HTMLButtonElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   useEffect(() => { setOpen(initialOpen) }, [initialOpen, route])
+  useEffect(() => () => bulk.current?.abort(), [token])
 
   useEffect(() => {
     if (!open) return
@@ -60,28 +72,69 @@ export function NotificationCenter({ token, navigate, onSessionEnd, initialOpen,
   useEffect(() => {
     if (!open) return
     const controller = new AbortController()
+    setLoading(true)
     request('/api/v1/notifications', {
       signal: controller.signal,
       headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
     }).then((response) => response.json()).then((result: PortalNotification[]) => {
-      if (!controller.signal.aborted) setItems(result)
+      if (controller.signal.aborted) return
+      setFailed(false)
+      setItems((previous) => {
+        const confirmed = new Map(previous?.filter(({ readAt }) => readAt).map(({ id, readAt }) => [id, readAt]))
+        return result.map((item) => ({
+          ...item, readAt: item.readAt ?? confirmed.get(item.id) ?? null,
+        }))
+      })
     }).catch((failure) => {
       if (controller.signal.aborted) return
       if (failure instanceof ApiError && failure.status === 401) onSessionEnd('Entre novamente para consultar as notificações.')
       else setFailed(true)
-    })
+    }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [attempt, onSessionEnd, open, token])
 
+  const unread = items?.filter(({ readAt }) => !readAt) ?? []
+
+  async function markAll() {
+    if (loading || bulk.current || unread.length === 0) return
+    const work = new AbortController()
+    bulk.current = work
+    setMarking(true)
+    setMarkError('')
+    setMarkNotice('')
+    const marked = new Set<string>()
+    let failedCount = 0
+    try {
+      for (let start = 0; start < unread.length && !work.signal.aborted; start += 6) {
+        const group = unread.slice(start, start + 6)
+        const results = await Promise.allSettled(group.map(({ id }) => markRead(token, id, { signal: work.signal })))
+        if (work.signal.aborted) return
+        if (results.some((result) => result.status === 'rejected' && result.reason instanceof ApiError && result.reason.status === 401)) {
+          onSessionEnd('Entre novamente para marcar as notificações.')
+          return
+        }
+        results.forEach((result, index) => {
+          if (result.status === 'fulfilled') marked.add(group[index].id)
+          else failedCount++
+        })
+      }
+      if (work.signal.aborted) return
+      const readAt = new Date().toISOString()
+      setItems((previous) => previous?.map((item) => !item.readAt && marked.has(item.id) ? { ...item, readAt } : item) ?? null)
+      if (failedCount) setMarkError('Alguns avisos continuam como não lidos. Tente novamente.')
+      else setMarkNotice('Todos os avisos foram marcados como lidos.')
+    } finally {
+      bulk.current = null
+      if (!work.signal.aborted) setMarking(false)
+    }
+  }
+
   function follow(item: PortalNotification, target: string) {
     if (!item.readAt) {
-      const readAt = new Date().toISOString()
-      setItems((previous) => previous?.map((notice) => notice.id === item.id ? { ...notice, readAt } : notice) ?? null)
-      void request(`/api/v1/notifications/${encodeURIComponent(item.id)}/read`, {
-        method: 'PUT', keepalive: true, headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => {
-        setItems((previous) => previous?.map((notice) => notice.id === item.id ? { ...notice, readAt: null } : notice) ?? null)
-      })
+      void markRead(token, item.id, { keepalive: true }).then(() => {
+        const readAt = new Date().toISOString()
+        setItems((previous) => previous?.map((notice) => notice.id === item.id && !notice.readAt ? { ...notice, readAt } : notice) ?? null)
+      }).catch(() => {})
     }
     setOpen(false)
     navigate(target)
@@ -98,6 +151,13 @@ export function NotificationCenter({ token, navigate, onSessionEnd, initialOpen,
       <ActionButton ref={close} type="button" className="portal-icon-button" aria-label="Fechar notificações"
         onClick={() => { setOpen(false); bell.current?.focus() }}><CloseRounded fontSize="small" /></ActionButton>
     </header>
+    {!failed && Boolean(items?.length) && <div className="portal-popover-actions">
+      <ActionButton className="secondary" type="button" disabled={loading || marking || unread.length === 0} onClick={() => void markAll()}>
+        {marking ? 'Marcando como lidas…' : 'Marcar todas como lidas'}
+      </ActionButton>
+      <span className="sr-only" role="status">{markNotice}</span>
+      {markError && <p className="feedback" role="alert">{markError}</p>}
+    </div>}
     {failed ? <>
       <p className="feedback" role="alert">Não foi possível carregar as notificações.</p>
       <ActionButton className="secondary" type="button" onClick={() => { setFailed(false); setAttempt((value) => value + 1) }}>Tentar novamente</ActionButton>

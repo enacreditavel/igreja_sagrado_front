@@ -32,8 +32,14 @@ export const portalTheme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: { root: {
         backgroundColor: '#fffdf9',
-        '& .MuiOutlinedInput-notchedOutline': { borderColor: '#a58e80' },
+        '& .MuiOutlinedInput-notchedOutline': { borderColor: '#826d61', borderStyle: 'solid', borderWidth: 1 },
+        '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: '#5f5564' },
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: '#332179', borderWidth: 2 },
         '&.Mui-error .MuiOutlinedInput-notchedOutline': { borderColor: '#a52134' },
+        '&.Mui-disabled, &:has(> :disabled)': {
+          backgroundColor: '#f4eee6',
+          '& .MuiOutlinedInput-notchedOutline': { borderColor: '#aa9b8e', borderWidth: 1 },
+        },
       } },
     },
   },
@@ -66,7 +72,8 @@ export function PortalInput({ ref, type, name, id, value, defaultValue, disabled
 
 export function PortalSelect({ ref, value, defaultValue, disabled, required, onChange, children, ...inputProps }: ComponentPropsWithRef<'select'>) {
   return <NativeSelect fullWidth value={value} defaultValue={defaultValue} onChange={onChange} disabled={disabled}
-    required={required} inputProps={inputProps} input={<OutlinedInput fullWidth size="small" inputRef={ref} />}
+    required={required} inputProps={inputProps} input={<OutlinedInput fullWidth size="small" inputRef={ref}
+      error={inputProps['aria-invalid'] === true || inputProps['aria-invalid'] === 'true'} />}
     IconComponent={ExpandMoreRounded} className="material-field">{children}</NativeSelect>
 }
 
