@@ -1,0 +1,80 @@
+.liturgy {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.liturgy-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.liturgy-heading svg { flex: none; color: var(--primary); }
+.liturgy-heading h1 { font-size: clamp(28px, 7vw, 40px); }
+
+.liturgy-toolbar, .liturgy-controls {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  min-width: 0;
+}
+.liturgy-date, .liturgy-celebration-choice, .liturgy-form-option {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.liturgy-date, .liturgy-celebration-choice { flex: 1; }
+.liturgy-date > label { text-align: center; }
+.liturgy-date-stepper {
+  display: grid;
+  grid-template-columns: var(--portal-control-height) minmax(0, 1fr) var(--portal-control-height);
+  align-items: end;
+  gap: 6px;
+}
+.liturgy .liturgy-today,
+.liturgy .liturgy-arrow,
+.liturgy-text-size .MuiButton-root { min-height: var(--portal-control-height); }
+.liturgy .liturgy-arrow,
+.liturgy-text-size .MuiButton-root { min-width: var(--portal-control-height); padding-inline: 0; }
+.liturgy-text-size { display: flex; gap: 4px; margin-inline-start: auto; }
+
+.liturgy-celebration {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--gold);
+  border-radius: 8px;
+  background: var(--surface);
+  text-align: center;
+}
+.liturgy-celebration time { color: var(--muted); font-size: .86rem; }
+.liturgy-celebration h2 { margin: 6px 0; font-size: clamp(19px, 4.7vw, 25px); }
+.liturgy-color { margin: 0; }
+.liturgy-feedback { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.liturgy-feedback .MuiAlert-root { width: 100%; }
+.liturgy-feedback .MuiAlert-message { flex: 1; }
+.liturgy-feedback .MuiLinearProgress-root { width: 100%; }
+
+.liturgy .MuiTabs-root { min-height: 48px; border-bottom: 1px solid var(--border); }
+.liturgy .MuiTab-root { min-height: 48px; max-width: 220px; padding-inline: 12px; }
+.liturgy .MuiTabs-scrollButtons:not(.Mui-disabled) { width: 32px; }
+.liturgy .MuiTabs-scrollButtons.Mui-disabled { width: 0; }
+.liturgy-reading h3 { margin: 0 0 8px; color: var(--heading); }
+.liturgy-form-option { max-width: 340px; }
+.liturgy-reference { color: var(--muted); }
+.liturgy-reading-title { font-weight: 650; }
+.liturgy-prose { line-height: 1.65; overflow-wrap: anywhere; }
+.liturgy-refrain, .liturgy-text { white-space: pre-wrap; }
+.liturgy-refrain {
+  border-inline-start: 3px solid var(--gold);
+  padding-inline-start: 10px;
+  color: var(--heading);
+}
+
+@media (max-width: 420px) {
+  .liturgy-toolbar, .liturgy-controls { flex-wrap: wrap; justify-content: center; }
+  .liturgy-date { flex: 1 1 100%; }
+  .liturgy-celebration-choice { flex-basis: min(145px, 100%); }
+  .liturgy-text-size { margin-inline-start: 0; }
+}

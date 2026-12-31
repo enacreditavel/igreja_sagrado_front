@@ -19,6 +19,8 @@ import { canManageOrganizations, organizationAdminPath } from './organizations'
 import { userAdminPath } from './users'
 import { CalendarPage } from './calendar/CalendarPage'
 import { calendarPath, calendarUrl } from './calendar/types'
+import { LiturgyPage } from './liturgy/LiturgyPage'
+import { homePath } from './liturgy/liturgy'
 import type { CalendarFilter } from './calendar/types'
 import { linksPath, notificationsPath, PortalLink, PortalNavigation, profilePath } from './PortalNavigation'
 import { PortalProfile } from './PortalProfile'
@@ -43,13 +45,18 @@ function getPage(route: string) {
   if (path === requestsPath) return 'requests'
   if (path === registrationPath) return 'registration'
   if (path === organizationAdminPath) return 'organizations'
-  if (!path || path === calendarPath) return 'calendar'
+  if (!path) return 'home'
+  if (path === calendarPath) return 'calendar'
   if (path === linksPath) return 'links'
   if (path === profileManagementPath) return 'personal'
   if (path === ownPasswordPath) return 'own-password'
   if (path === requestLinkPath) return 'request-link'
   if (path === notificationsPath) return 'notifications'
   return path === sessionPath ? 'session' : 'profile'
+}
+
+function tabFor(page: ReturnType<typeof getPage>) {
+  return page === 'home' || page === 'calendar' ? page : 'profile'
 }
 
 type SessionCheck =
@@ -284,8 +291,8 @@ function App() {
   const [token, setToken] = useState(getSessionToken)
   const [route, setRoute] = useState(locationRoute)
   const page = getPage(route)
-  const tab = page === 'calendar' ? 'calendar' : 'profile'
-  const tabRoutes = useRef({ profile: profilePath, calendar: calendarPath })
+  const tab = tabFor(page)
+  const tabRoutes = useRef({ profile: profilePath, calendar: calendarPath, home: homePath })
   const query = new URL(route, window.location.origin).searchParams
   const calendarEvent = query.get('evento')
   const requestedFilter = query.get('filtro')
@@ -359,7 +366,7 @@ function App() {
   }, [token, page, endSession])
 
   useEffect(() => {
-    const pageTitle = page === 'calendar' ? 'Calendário' : registering ? 'Criar conta' : displayingSection ? sectionTitle
+    const pageTitle = page === 'home' ? 'Liturgia Diária' : page === 'calendar' ? 'Calendário' : registering ? 'Criar conta' : displayingSection ? sectionTitle
       : page === 'notifications' && token ? 'Notificações' : page === 'session' ? 'Verificação de sessão' : token ? 'Perfil' : 'Entrar'
     document.title = `${pageTitle} | Área Pastoral Sagrado Coração de Jesus`
     restrictedHeading.current?.focus()
@@ -385,7 +392,7 @@ function App() {
   const navigate = useCallback((path: string, replace = false) => {
     const previous = locationRoute()
     if (path === previous) return
-    tabRoutes.current[getPage(previous) === 'calendar' ? 'calendar' : 'profile'] = previous
+    tabRoutes.current[tabFor(getPage(previous))] = previous
     if (replace) window.history.replaceState(null, '', path)
     else window.history.pushState(null, '', path)
     setRoute(locationRoute())
@@ -412,7 +419,7 @@ function App() {
       return
     }
     returnToLogin('')
-    tabRoutes.current = { profile: profilePath, calendar: calendarPath }
+    tabRoutes.current = { profile: profilePath, calendar: calendarPath, home: homePath }
   }
 
   function addMembership(membership: Membership) {
@@ -448,7 +455,8 @@ function App() {
 
   return (
     <>
-    <main className={`portal-layout ${displayingSection || page === 'calendar' ? 'layout management-layout' : registering ? 'layout registration-layout' : 'layout'}`}>
+    <main className={`portal-layout layout ${page === 'calendar' ? 'management-layout calendar-layout'
+      : displayingSection ? 'management-layout' : registering ? 'registration-layout' : ''}`}>
       <section className="access" aria-labelledby="page-title">
         <header className="brand">
           <img className="brand-mark" src="/brasao-area-pastoral.jpg" alt="" width={56} height={56} />
@@ -460,7 +468,9 @@ function App() {
             route={route} initialOpen={page === 'notifications'} />}
         </header>
         <div className="content">
-          {page === 'calendar' ? (
+          {page === 'home' ? (
+            <LiturgyPage requestedDate={query.get('data')} navigate={navigate} />
+          ) : page === 'calendar' ? (
             token && check.status === 'checking' ? <>
               <h1 id="page-title">Calendário</h1>
               <p className="description" role="status">Verificando sua sessão…</p>
