@@ -5,7 +5,7 @@ RUN npm ci
 COPY index.html tsconfig.json vite.config.ts ./
 COPY public/ ./public/
 COPY src/ ./src/
-RUN npm run build
+RUN npm run build && chmod -R a+rX dist
 
 FROM nginxinc/nginx-unprivileged:1.28-alpine AS runtime
 COPY --chmod=0644 docker/default.conf /etc/nginx/conf.d/default.conf
